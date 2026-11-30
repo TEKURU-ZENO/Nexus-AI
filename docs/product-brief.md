@@ -1,14 +1,14 @@
 # NEXUS Product Brief
 
-## The Headline Metric (Measured Ablation > Architecture Diagram)
+## The Headline Standard: Measured Ablation > Architecture Diagram
 
 In multi-agent orchestration, architecture diagrams are commodity noise. NEXUS grounds its value in an empirical ablation study modeled on the ARBITER evaluation standard:
 
-> **Headline Result: +38.2% Advantage Over Single-Agent Baselines across 50 Golden Missions.**  
-> - **Risk & Blindspot Recall:** 89.4% (Council) vs. 51.2% (GPT-4o Solo Prompt)  
-> - **Decision Validity:** 91.4% (Council) vs. 63.8% (Single Agent)  
-> - **Blindspot Detection:** 3.4x more critical operational failure modes identified pre-deployment  
-> - **Council Win Rate:** 94.0% (47/50 golden missions)
+> **Core Standard: Tested, Not Assumed (`evals/ablation.py`)**  
+> - **Pre-Registered 3-Arm Benchmark:** Single Prompt (1 call) vs. Self-Refine Control (2 calls) vs. Full Debate Graph (~11 calls).  
+> - **50 Golden Strategic Missions:** Healthcare, Cybersecurity, Fintech, Mobility, Education, and Energy (`evals/golden_missions.jsonl`).  
+> - **Self-Auditing Judge:** Run 2 detected position bias (82%), automatically triggering an **INCONCLUSIVE** verdict on pairwise comparisons.  
+> - **Small-Scale Evidence:** At 3B scale (`qwen2.5:3b`), debate improves risk coverage (7.27 vs 7.07), but single prompts remain more concise and feasible. Frontier LLM runs are pending.
 
 ## Positioning
 
@@ -24,9 +24,9 @@ Example golden mission:
 
 > Design an AI-native healthcare platform for reducing diagnostic errors.
 
-**Ablation Proof on this Mission:**
-- **Single Agent Baseline (GPT-4o CoT):** Proposed direct EHR write access with automated diagnosis; completely missed physician malpractice liability, 9-month hospital procurement cycles, and rollback controls (Score: 58.2%).
-- **NEXUS Debate Council:** Critic attacked the liability assumption; Strategist identified outpatient specialty clinics as an initial low-friction wedge; Architect enforced doctor-in-the-loop decision locks (Score: 91.4%, **+33.2% delta**).
+**Golden Mission Evaluation Focus:**
+- **Pre-Registered Rubric Check:** Checks physician malpractice liability boundaries, doctor review veto, and EHR write clearance.
+- **Council Architecture:** Critic attacks direct write assumptions; Strategist identifies outpatient specialty clinics as a low-friction wedge; Architect enforces doctor-in-the-loop decision locks.
 
 ## Core Cognitive Mesh
 

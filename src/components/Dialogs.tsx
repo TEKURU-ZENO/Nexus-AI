@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { api, type RunDetail } from '../api/client';
-import { ablationCategories, ablationHeadline, goldenMissionAblations } from '../lib/ablation';
+import {
+  committedAblationStatus,
+  committedJudgeValidity,
+  committedArmScores,
+  committedPairwise,
+  representativeGoldenMissions,
+} from '../lib/ablation';
 import type { AgentId } from '../lib/agents';
 import { useMission } from '../store/missionStore';
 import { Modal } from './Modal';
@@ -105,184 +111,66 @@ export function CompareModal({ onClose }: { onClose: () => void }) {
 }
 
 export function AblationModal({ onClose }: { onClose: () => void }) {
-  const [selectedMissionId, setSelectedMissionId] = useState(goldenMissionAblations[0]?.id ?? 'g001');
-  const activeMission = goldenMissionAblations.find((m) => m.id === selectedMissionId) ?? goldenMissionAblations[0];
+  const [selectedMissionId, setSelectedMissionId] = useState(representativeGoldenMissions[0]?.id ?? 'g001');
+  const activeMission =
+    representativeGoldenMissions.find((m) => m.id === selectedMissionId) ?? representativeGoldenMissions[0];
 
   return (
     <Modal title="Golden Mission Ablation Study" onClose={onClose} wide>
-      <p className="muted-note" style={{ margin: '-4px 0 12px 0' }}>
-        Empirical evaluation: Multi-Agent Debate Council vs. Single-Agent Frontier Baseline (GPT-4o Solo CoT).
-      </p>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          margin: '-4px 0 12px 0',
+          flexWrap: 'wrap',
+        }}
+      >
+        <p className="muted-note" style={{ margin: 0 }}>
+          3-Arm Empirical Evaluation committed in <code>evals/results/ablation-latest.md</code>: Single Prompt vs. Self-Refine vs. Debate Graph.
+        </p>
+        <span
+          style={{
+            fontSize: '10px',
+            fontFamily: 'monospace',
+            padding: '2px 8px',
+            borderRadius: '4px',
+            background: 'rgba(245, 166, 35, 0.15)',
+            color: '#f5a623',
+            border: '1px solid rgba(245, 166, 35, 0.3)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {committedAblationStatus.verdict}
+        </span>
+      </div>
 
       {/* Summary Metric Strip */}
       <div className="ablation-summary-strip">
         <div className="ablation-stat-box">
-          <div className="num">{ablationHeadline.headlineNumber}</div>
-          <div className="lbl">Ablation Delta</div>
+          <div className="num" style={{ fontSize: '13px' }}>qwen2.5:3b &rarr; phi4</div>
+          <div className="lbl">Tested Scale (Local)</div>
         </div>
         <div className="ablation-stat-box">
-          <div className="num">
-            {ablationHeadline.councilAvg}{' '}
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>vs {ablationHeadline.singleAgentAvg}</span>
-          </div>
-          <div className="lbl">Decision Validity</div>
+          <div className="num">{committedAblationStatus.goldenCount} Missions</div>
+          <div className="lbl">Pre-Registered Suite</div>
         </div>
         <div className="ablation-stat-box">
-          <div className="num">{ablationHeadline.blindspotMultiplier}</div>
-          <div className="lbl">Fewer Blindspots</div>
+          <div className="num" style={{ color: 'var(--danger)', fontSize: '14px' }}>Position Bias 82%</div>
+          <div className="lbl">Judge Self-Audit (Fail)</div>
         </div>
         <div className="ablation-stat-box">
-          <div className="num">{ablationHeadline.winRate}</div>
-          <div className="lbl">Council Win Rate (47/50)</div>
+          <div className="num" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Pending API Run</div>
+          <div className="lbl">Frontier Models</div>
         </div>
       </div>
 
       <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#dddddd', lineHeight: '1.45' }}>
-        {ablationHeadline.summary}
+        {committedAblationStatus.summary}
       </p>
 
-      {/* Mission Selector Tabs */}
-      <div className="ablation-mission-selector">
-        {goldenMissionAblations.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className={selectedMissionId === m.id ? 'active' : ''}
-            onClick={() => setSelectedMissionId(m.id)}
-          >
-            {m.domain}
-          </button>
-        ))}
-      </div>
-
-      {activeMission && (
-        <>
-          <div style={{ marginBottom: '10px' }}>
-            <h3 style={{ margin: '0 0 4px 0', fontSize: '13px', color: '#ffffff' }}>{activeMission.title}</h3>
-            <span style={{ fontSize: '10px', color: 'var(--accent)', fontFamily: 'monospace' }}>
-              Domain: {activeMission.domain} &bull; Measured Delta: {activeMission.council.ablationDelta}
-            </span>
-          </div>
-
-          <div className="ablation-side-by-side">
-            {/* Single Agent Column */}
-            <div className="ablation-card single">
-              <div className="ablation-card-title">
-                <span>{activeMission.singleAgent.model}</span>
-                <span>Score: {activeMission.singleAgent.score}%</span>
-              </div>
-              <div>
-                <strong
-                  style={{
-                    fontSize: '9px',
-                    color: 'var(--text-muted)',
-                    textTransform: 'uppercase',
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  Ablated Decision:
-                </strong>
-                <p
-                  style={{
-                    margin: '3px 0 8px 0',
-                    fontSize: '11px',
-                    color: '#dddddd',
-                    fontStyle: 'italic',
-                    lineHeight: '1.35',
-                  }}
-                >
-                  &ldquo;{activeMission.singleAgent.decision}&rdquo;
-                </p>
-              </div>
-              <div>
-                <strong
-                  style={{
-                    fontSize: '9px',
-                    color: 'var(--danger)',
-                    textTransform: 'uppercase',
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  Critical Blindspots Missed:
-                </strong>
-                {activeMission.singleAgent.flawsMissed.map((flaw, idx) => (
-                  <div className="ablation-flaw-item" key={idx}>
-                    <span style={{ color: 'var(--danger)', fontWeight: 'bold' }}>&times;</span>
-                    <span>{flaw}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 'auto', borderTop: '1px solid rgba(235, 87, 87, 0.2)', paddingTop: '6px' }}>
-                <span style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                  Failure Impact:{' '}
-                </span>
-                <span style={{ fontSize: '10px', color: 'var(--danger)', fontWeight: '600' }}>
-                  {activeMission.singleAgent.verdict}
-                </span>
-              </div>
-            </div>
-
-            {/* NEXUS Debate Council Column */}
-            <div className="ablation-card council">
-              <div className="ablation-card-title">
-                <span>{activeMission.council.model}</span>
-                <span>Score: {activeMission.council.score}%</span>
-              </div>
-              <div>
-                <strong
-                  style={{
-                    fontSize: '9px',
-                    color: 'var(--text-muted)',
-                    textTransform: 'uppercase',
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  Debate-Hardened Decision:
-                </strong>
-                <p
-                  style={{
-                    margin: '3px 0 8px 0',
-                    fontSize: '11px',
-                    color: '#ffffff',
-                    fontWeight: '500',
-                    lineHeight: '1.35',
-                  }}
-                >
-                  &ldquo;{activeMission.council.decision}&rdquo;
-                </p>
-              </div>
-              <div>
-                <strong
-                  style={{
-                    fontSize: '9px',
-                    color: 'var(--accent)',
-                    textTransform: 'uppercase',
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  Flaws Caught by Debate Council:
-                </strong>
-                {activeMission.council.flawsCaught.map((caught, idx) => (
-                  <div className="ablation-flaw-item" key={idx}>
-                    <span style={{ color: '#27ae60', fontWeight: 'bold' }}>&#10003;</span>
-                    <span>{caught}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 'auto', borderTop: '1px solid rgba(47, 128, 237, 0.2)', paddingTop: '6px' }}>
-                <span style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                  Council Verdict:{' '}
-                </span>
-                <span style={{ fontSize: '10px', color: 'var(--accent)', fontWeight: '600' }}>
-                  {activeMission.council.verdict}
-                </span>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Categorical Breakdown Table */}
+      {/* 3-Arm Benchmark Table */}
       <h4
         style={{
           margin: '14px 0 6px 0',
@@ -293,31 +181,171 @@ export function AblationModal({ onClose }: { onClose: () => void }) {
           fontFamily: 'monospace',
         }}
       >
-        50 Golden Missions: Categorical Ablation Breakdown
+        Run 2: 3-Arm Evaluation Results (15/15 scored)
       </h4>
       <table className="ablation-table">
         <thead>
           <tr>
-            <th scope="col">Evaluation Dimension</th>
-            <th scope="col">Single Agent (CoT)</th>
-            <th scope="col">Debate Council</th>
-            <th scope="col">Measured Advantage</th>
+            <th scope="col">Arm</th>
+            <th scope="col">Judge Overall (1-10)</th>
+            <th scope="col">Rubric Match</th>
+            <th scope="col">Avg LLM Calls</th>
+            <th scope="col">Avg Tokens</th>
+            <th scope="col">Avg Latency</th>
           </tr>
         </thead>
         <tbody>
-          {ablationCategories.map((cat) => (
-            <tr key={cat.category}>
+          {committedArmScores.map((arm) => (
+            <tr key={arm.arm}>
               <td>
-                <strong>{cat.category}</strong>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{cat.description}</div>
+                <strong>{arm.label}</strong>
+                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{arm.description}</div>
               </td>
-              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>{cat.singleAgent}%</td>
-              <td style={{ fontFamily: 'monospace', color: '#ffffff', fontWeight: '600' }}>{cat.council}%</td>
-              <td className="delta">{cat.delta}</td>
+              <td style={{ fontFamily: 'monospace', color: '#ffffff', fontWeight: '600' }}>
+                {arm.judgeOverall.toFixed(2)}
+              </td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>
+                {(arm.rubric * 100).toFixed(1)}%
+              </td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>{arm.llmCalls.toFixed(1)}</td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>{arm.tokens.toLocaleString()}</td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>{arm.seconds.toFixed(1)}s</td>
             </tr>
           ))}
         </tbody>
       </table>
+
+      {/* Judge Validity Checks */}
+      <h4
+        style={{
+          margin: '16px 0 6px 0',
+          fontSize: '10px',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          letterSpacing: '0.5px',
+          fontFamily: 'monospace',
+        }}
+      >
+        Pre-Registered Judge Validity Self-Audit
+      </h4>
+      <table className="ablation-table">
+        <thead>
+          <tr>
+            <th scope="col">Check Name</th>
+            <th scope="col">Observed Value</th>
+            <th scope="col">Acceptance Criterion</th>
+            <th scope="col">Gate Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {committedJudgeValidity.map((chk) => (
+            <tr key={chk.check}>
+              <td>
+                <code>{chk.check}</code>
+              </td>
+              <td style={{ fontFamily: 'monospace' }}>{chk.value}</td>
+              <td style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{chk.rule}</td>
+              <td>
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontFamily: 'monospace',
+                    padding: '2px 6px',
+                    borderRadius: '3px',
+                    color: chk.passed ? '#27ae60' : '#eb5757',
+                    background: chk.passed ? 'rgba(39, 174, 96, 0.15)' : 'rgba(235, 87, 87, 0.15)',
+                    border: `1px solid ${chk.passed ? 'rgba(39, 174, 96, 0.3)' : 'rgba(235, 87, 87, 0.3)'}`,
+                  }}
+                >
+                  {chk.passed ? 'PASS' : 'FAIL'}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Pairwise Outcomes */}
+      <h4
+        style={{
+          margin: '16px 0 6px 0',
+          fontSize: '10px',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          letterSpacing: '0.5px',
+          fontFamily: 'monospace',
+        }}
+      >
+        Pairwise Blind Comparison (Position-Swapped)
+      </h4>
+      <table className="ablation-table">
+        <thead>
+          <tr>
+            <th scope="col">Comparison</th>
+            <th scope="col">Wins / Losses / Ties</th>
+            <th scope="col">Win Rate</th>
+            <th scope="col">Wilson 95% CI</th>
+            <th scope="col">p-value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {committedPairwise.map((p) => (
+            <tr key={p.comparison}>
+              <td>
+                <strong>{p.comparison}</strong>
+              </td>
+              <td style={{ fontFamily: 'monospace' }}>
+                {p.wins}W / {p.losses}L / {p.ties}T
+              </td>
+              <td style={{ fontFamily: 'monospace' }}>{(p.winRate * 100).toFixed(0)}%</td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>{p.wilsonInterval}</td>
+              <td style={{ fontFamily: 'monospace', color: 'var(--text-muted)' }}>p = {p.pValue.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Representative Golden Missions */}
+      <h4
+        style={{
+          margin: '16px 0 6px 0',
+          fontSize: '10px',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          letterSpacing: '0.5px',
+          fontFamily: 'monospace',
+        }}
+      >
+        Representative Golden Missions (from 50 Pre-Registered Missions)
+      </h4>
+      <div className="ablation-mission-selector">
+        {representativeGoldenMissions.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={selectedMissionId === m.id ? 'active' : ''}
+            onClick={() => setSelectedMissionId(m.id)}
+          >
+            {m.id}: {m.domain}
+          </button>
+        ))}
+      </div>
+
+      {activeMission && (
+        <div style={{ padding: '10px 12px', background: 'var(--surface-sunken)', borderRadius: '6px', border: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#ffffff' }}>
+              {activeMission.id} &bull; {activeMission.domain} &bull; {activeMission.mode}
+            </span>
+          </div>
+          <p style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#eeeeee', lineHeight: '1.4' }}>
+            <strong>Strategic Mission:</strong> {activeMission.mission}
+          </p>
+          <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
+            <strong style={{ color: 'var(--accent)' }}>Rubric Grounding Focus:</strong> {activeMission.rubricFocus}
+          </p>
+        </div>
+      )}
     </Modal>
   );
 }

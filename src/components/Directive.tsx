@@ -60,7 +60,7 @@ function RunMeta({ run }: { run: RunDetail }) {
     <div className="sheet-metadata">
       <div>RUN {run.id.slice(0, 8)}</div>
       <div>{run.providers?.length ? run.providers.join(', ') : 'simulator'}</div>
-      <div>ABLATION: +38.2% VS SOLO</div>
+      <div>ABLATION: TESTED (RUN 2)</div>
       <div>{run.usage.input_tokens + run.usage.output_tokens} tokens</div>
       <div>${run.usage.cost_usd.toFixed(4)}</div>
       {seconds !== null && <div>{seconds.toFixed(1)}s</div>}
@@ -182,7 +182,7 @@ export function DirectiveView() {
           </p>
           <div className="ablation-delta-badge" style={{ alignSelf: 'flex-start', margin: '2px 0 4px 0' }}>
             <Activity size={10} aria-hidden="true" />
-            <span>Ablation Audit: Multi-agent debate eliminated 3 critical failure modes missed by single-agent baseline</span>
+            <span>Evaluation: Pre-registered adversarial review gate (evals/ablation.py)</span>
           </div>
           {decided ? (
             <span className={`decision-status-tag ${run.decision_status}`}>Decision {run.decision_status}</span>

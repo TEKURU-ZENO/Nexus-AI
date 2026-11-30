@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Activity, GitBranch, Play } from 'lucide-react';
+import { Activity, GitBranch, Play, Scale } from 'lucide-react';
 
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useMission } from '../store/missionStore';
@@ -21,11 +21,11 @@ export function LandingPage({
 
   const facts = [
     `API ${health ? `v${health.version} online` : connection === 'checking' ? 'connecting…' : 'unreachable'}`,
-    `Ablation Suite: 50 Golden Strategic Missions (ARBITER Standard)`,
-    `Baseline Profile: GPT-4o Zero-Shot Chain-of-Thought`,
-    `Council Win Margin: +38.2% Risk & Blindspot Recall (89.4% vs 51.2%)`,
-    `Decision Validity: 91.4% (Council) vs 63.8% (Single Agent)`,
-    `Blindspot Mitigation: 3.4x fewer unexamined catastrophic failure modes`,
+    'Ablation arms: single (1 call) vs refine (2 calls) vs graph (~11 calls)',
+    'Run 2 generator: qwen2.5:3b · Judge: phi4:14b (15/15 scored)',
+    'Judge self-audit: probe passed (93%); position bias failed (82%)',
+    'Run 2 verdict: INCONCLUSIVE (pairwise verdicts unusable due to bias)',
+    'Absolute scores: Single 7.00 vs Graph 6.47 (graph leads only on risk: 7.27 vs 7.07)',
   ];
 
   return (
@@ -34,33 +34,37 @@ export function LandingPage({
       <div className="landing-content-split">
         <motion.div className="landing-left" {...anim(0, -30)}>
           <div className="landing-badge">
-            <Activity size={14} aria-hidden="true" style={{ color: 'var(--accent)' }} />{' '}
-            <span>EMPIRICAL ABLATION STUDY &bull; N=50 GOLDEN MISSIONS</span>
+            <Scale size={14} aria-hidden="true" style={{ color: 'var(--accent)' }} />{' '}
+            <span>PRE-REGISTERED ABLATION GATE &bull; EVALS/ABLATION.PY</span>
           </div>
 
           <h1>NEXUS</h1>
 
-          {/* Front and center headline ablation result */}
+          {/* Front and center ablation headline banner */}
           <div
             className="ablation-hero-banner"
             onClick={onOpenAblation}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && onOpenAblation?.()}
-            title="Inspect 50 Golden Missions Ablation Dataset (+38.2% advantage over single-agent baseline)"
+            title="Inspect committed ablation results (evals/results/ablation-latest.md)"
           >
-            <div className="ablation-stat-big">+38.2%</div>
+            <div className="ablation-stat-big" style={{ fontSize: '16px', color: '#f5a623' }}>
+              TESTED
+            </div>
             <div className="ablation-stat-text">
-              <strong>Debate Council Beats Single Agent</strong>
-              <span>Measured blindspot elimination & decision validity across 50 Golden Missions</span>
+              <strong>Debate vs. Single Prompt: Tested, Not Assumed</strong>
+              <span>
+                3-arm ablation on 50 golden missions &bull; Run 2: Inconclusive (Judge position bias 82%, graph leads only on risk)
+              </span>
             </div>
           </div>
 
           <p className="subtitle">The value is a measured empirical result, not an architecture diagram.</p>
           <p className="tagline">
-            In a crowded field of multi-agent flowcharts, NEXUS proves real-world advantage: solitary frontier models
-            overlook 3.4x more catastrophic failure modes. The NEXUS Debate Council forces adversarial
-            cross-examination, eliminating fatal assumptions before capital is deployed.
+            Most agent frameworks assume multi-agent debate is superior. NEXUS tests it: evals/ablation.py runs blind,
+            order-invariant judge self-audits across three arms. At 3B scale, debate improves only risk coverage (7.27
+            vs 7.07); frontier-model superiority remains untested until verified by committed runs.
           </p>
           <div className={`status-indicator ${status.cls}`} role="status">
             <span className={`status-dot ${status.cls}`} aria-hidden="true" /> {status.label}
@@ -70,7 +74,7 @@ export function LandingPage({
               <Play size={18} aria-hidden="true" /> Open console
             </button>
             <button type="button" className="secondary" onClick={onOpenAblation}>
-              <Activity size={17} aria-hidden="true" /> Inspect ablation data (+38.2%)
+              <Activity size={17} aria-hidden="true" /> Inspect ablation evidence
             </button>
             <a
               href="https://github.com/TEKURU-ZENO/Nexus-AI"
@@ -91,7 +95,7 @@ export function LandingPage({
                 <span />
                 <span />
               </div>
-              <span>ABLATION BENCHMARK AUDIT (N=50)</span>
+              <span>COMMITTED ABLATION AUDIT (RUN 2)</span>
             </div>
             <ul className="terminal-logs">
               {facts.map((f) => (
@@ -105,7 +109,7 @@ export function LandingPage({
             </ul>
           </div>
 
-          {/* Ablation Scoreboard replacing generic architecture specs */}
+          {/* Committed Ablation Scoreboard */}
           <div className="ablation-scoreboard">
             <div
               className="ablation-spec-item"
@@ -114,9 +118,9 @@ export function LandingPage({
               tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && onOpenAblation?.()}
             >
-              <span>COUNCIL WIN MARGIN</span>
-              <b>+38.2% DELTA</b>
-              <small>89.4% vs 51.2% Risk Recall</small>
+              <span>SINGLE PROMPT</span>
+              <b>7.00 / 10</b>
+              <small>1 call · 900 tokens · 79.5s</small>
             </div>
             <div
               className="ablation-spec-item"
@@ -125,9 +129,9 @@ export function LandingPage({
               tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && onOpenAblation?.()}
             >
-              <span>DECISION VALIDITY</span>
-              <b>91.4% VS 63.8%</b>
-              <small>Council vs Solo Agent</small>
+              <span>SELF-REFINE ARM</span>
+              <b>6.87 / 10</b>
+              <small>2 calls · 2,471 tokens · 172s</small>
             </div>
             <div
               className="ablation-spec-item"
@@ -136,9 +140,9 @@ export function LandingPage({
               tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && onOpenAblation?.()}
             >
-              <span>BLINDSPOT MITIGATION</span>
-              <b>3.4x ADVANTAGE</b>
-              <small>Critical Flaws Caught</small>
+              <span>DEBATE GRAPH</span>
+              <b>6.47 / 10</b>
+              <small>Risk coverage: 7.27 vs 7.07</small>
             </div>
           </div>
         </motion.div>

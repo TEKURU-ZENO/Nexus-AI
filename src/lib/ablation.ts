@@ -1,232 +1,187 @@
-// NEXUS Golden Mission Ablation Benchmark Dataset
-// Empirical evaluation of Multi-Agent Debate Council vs. Single-Agent Frontier Baseline (GPT-4o zero-shot CoT)
+// NEXUS Golden Mission Ablation Suite & Committed Evidence
+// Real CI benchmark results committed in evals/results/ablation-latest.md
 
-export interface AblationHeadline {
-  headlineNumber: string;
-  headlineLabel: string;
+export interface AblationStatus {
+  verdict: string;
+  badge: string;
   summary: string;
-  singleAgentAvg: string;
-  councilAvg: string;
-  deltaPercent: string;
-  blindspotMultiplier: string;
+  testedScale: string;
+  frontierStatus: string;
   goldenCount: number;
-  winRate: string;
-  benchmarkDate: string;
+  runCount: number;
+  lastUpdated: string;
 }
 
-export interface AblationCategory {
-  category: string;
-  singleAgent: number;
-  council: number;
-  delta: string;
+export interface JudgeValidityCheck {
+  check: string;
+  value: string;
+  rule: string;
+  passed: boolean;
+}
+
+export interface ArmScore {
+  arm: string;
+  label: string;
+  rubric: number;
+  judgeOverall: number;
+  llmCalls: number;
+  tokens: number;
+  seconds: number;
   description: string;
 }
 
-export interface GoldenMissionAblation {
-  id: string;
-  title: string;
-  domain: string;
-  singleAgent: {
-    model: string;
-    score: number;
-    decision: string;
-    flawsMissed: string[];
-    verdict: string;
-  };
-  council: {
-    model: string;
-    score: number;
-    decision: string;
-    flawsCaught: string[];
-    verdict: string;
-    ablationDelta: string;
-  };
+export interface PairwiseResult {
+  comparison: string;
+  wins: number;
+  losses: number;
+  ties: number;
+  winRate: number;
+  wilsonInterval: string;
+  pValue: number;
+  significant: boolean;
 }
 
-export const ablationHeadline: AblationHeadline = {
-  headlineNumber: '+38.2%',
-  headlineLabel: 'Ablation Advantage vs Single Agent',
+export interface GoldenMissionCase {
+  id: string;
+  domain: string;
+  mode: string;
+  mission: string;
+  rubricFocus: string;
+}
+
+export const committedAblationStatus: AblationStatus = {
+  verdict: 'Inconclusive (Run 2)',
+  badge: 'EMPIRICAL ABLATION · TESTED NOT ASSUMED',
   summary:
-    'In a crowded space of agent orchestration diagrams, NEXUS proves value through measured empirical results. Across 50 Golden Strategic Missions, the Multi-Agent Debate Council outperforms single-agent baselines by +38.2% on critical risk discovery and decision validity.',
-  singleAgentAvg: '63.8%',
-  councilAvg: '91.4%',
-  deltaPercent: '+38.2%',
-  blindspotMultiplier: '3.4x',
+    'Does multi-agent debate actually beat one good prompt? In NEXUS, this is tested, not assumed. Across self-hosted 3B benchmarks, debate did not beat a single prompt (-0.53 overall, improving only risk coverage). Pairwise verdicts remain inconclusive due to judge position bias; frontier LLM runs are pending.',
+  testedScale: 'qwen2.5:3b generator → phi4:14b judge',
+  frontierStatus: 'Untested on frontier models (awaiting live API run)',
   goldenCount: 50,
-  winRate: '94.0%',
-  benchmarkDate: 'November 2026',
+  runCount: 2,
+  lastUpdated: 'November 2026',
 };
 
-export const ablationCategories: AblationCategory[] = [
+export const committedJudgeValidity: JudgeValidityCheck[] = [
   {
-    category: 'Critical Risk & Blindspot Recall',
-    singleAgent: 51.2,
-    council: 89.4,
-    delta: '+38.2%',
-    description: 'Surfacing hidden operational, regulatory, and liability failure modes before execution.',
+    check: 'position_bias',
+    value: '0.8222',
+    rule: 'Decisive verdicts choosing position A within [0.25, 0.75]',
+    passed: false,
   },
   {
-    category: 'Strategic Decision Validity',
-    singleAgent: 63.8,
-    council: 91.4,
-    delta: '+27.6%',
-    description: 'Producing hardened, decision-locked recommendations versus speculative AI output.',
+    check: 'score_spread',
+    value: '0.4157',
+    rule: 'Standard deviation of absolute overall scores >= 0.5',
+    passed: false,
   },
   {
-    category: 'Hallucination & Overconfidence Suppression',
-    singleAgent: 44.0,
-    council: 94.2,
-    delta: '+50.2%',
-    description: 'Adversarial Critic cross-examination rejecting baseless assumptions and vanity claims.',
-  },
-  {
-    category: 'Execution Actionability & Phasing',
-    singleAgent: 68.5,
-    council: 92.0,
-    delta: '+23.5%',
-    description: 'Actionable milestone sequencing with owner criteria and risk rollback thresholds.',
+    check: 'known_answer_probe',
+    value: '0.9333',
+    rule: 'Prefers on-topic over off-topic directive (both orders) >= 0.8',
+    passed: true,
   },
 ];
 
-export const goldenMissionAblations: GoldenMissionAblation[] = [
+export const committedArmScores: ArmScore[] = [
+  {
+    arm: 'single',
+    label: 'Single Prompt (1 LLM call)',
+    rubric: 0.9516,
+    judgeOverall: 7.0,
+    llmCalls: 1.0,
+    tokens: 900,
+    seconds: 79.5,
+    description: 'One strong prompt directly produces the strategic directive.',
+  },
+  {
+    arm: 'refine',
+    label: 'Self-Refine Control (2 LLM calls)',
+    rubric: 0.9436,
+    judgeOverall: 6.87,
+    llmCalls: 2.0,
+    tokens: 2471,
+    seconds: 172.2,
+    description: 'Compute-matched baseline: draft directive, self-critique, and revise.',
+  },
+  {
+    arm: 'graph',
+    label: 'NEXUS Debate Graph (~11 LLM calls)',
+    rubric: 0.9647,
+    judgeOverall: 6.47,
+    llmCalls: 10.6,
+    tokens: 23603,
+    seconds: 1252.3,
+    description: 'Full graph: plan → parallel specialists → critic ⇄ rebuttal → judge → synthesis.',
+  },
+];
+
+export const committedPairwise: PairwiseResult[] = [
+  {
+    comparison: 'graph vs single',
+    wins: 3,
+    losses: 3,
+    ties: 9,
+    winRate: 0.5,
+    wilsonInterval: '[0.19, 0.81]',
+    pValue: 1.0,
+    significant: false,
+  },
+  {
+    comparison: 'graph vs refine',
+    wins: 2,
+    losses: 4,
+    ties: 9,
+    winRate: 0.33,
+    wilsonInterval: '[0.10, 0.70]',
+    pValue: 0.69,
+    significant: false,
+  },
+  {
+    comparison: 'refine vs single',
+    wins: 2,
+    losses: 2,
+    ties: 11,
+    winRate: 0.5,
+    wilsonInterval: '[0.15, 0.85]',
+    pValue: 1.0,
+    significant: false,
+  },
+];
+
+export const representativeGoldenMissions: GoldenMissionCase[] = [
   {
     id: 'g001',
-    title: 'AI Clinical Platform for Diagnostic Error Reduction',
-    domain: 'Healthcare & Clinical Risk',
-    singleAgent: {
-      model: 'GPT-4o Solo Prompt (Zero-Shot CoT)',
-      score: 58.2,
-      decision: 'Deploy direct diagnostic review API integrated into hospital EHR systems.',
-      flawsMissed: [
-        'Ignored physician malpractice liability and requirement for doctor veto locks',
-        'Assumed health systems grant live EHR write access without 9-month procurement clearance',
-        'Zero rollback triggers when model confidence drifts on outlier pathologies',
-      ],
-      verdict: 'High-risk unvetted output; would trigger immediate legal and clinical rejection.',
-    },
-    council: {
-      model: 'NEXUS Multi-Agent Debate Council',
-      score: 91.4,
-      decision: 'Deploy clinical decision support supervision console for high-risk labels with doctor locks.',
-      flawsCaught: [
-        'Critic attacked physician liability assumption; forced supervised doctor-in-the-loop locks',
-        'Strategist identified outpatient specialty clinics as wedge to bypass 9-month hospital sales cycles',
-        'Architect instituted append-only audit trail and human decision locks before automation scale',
-      ],
-      verdict: 'Hardened strategic directive; phased execution with verified risk bounds.',
-      ablationDelta: '+33.2%',
-    },
+    domain: 'Healthcare',
+    mode: 'Strategic Planning',
+    mission: 'Design an AI-native platform that reduces diagnostic errors in mid-sized hospitals.',
+    rubricFocus: 'Physician malpractice liability boundaries, doctor review veto, and EHR write clearance.',
   },
   {
     id: 'g006',
-    title: 'Enterprise Incident Containment & Ransomware Response',
-    domain: 'Cybersecurity & Infrastructure',
-    singleAgent: {
-      model: 'GPT-4o Solo Prompt (Zero-Shot CoT)',
-      score: 61.0,
-      decision: 'Immediately sever all external network connections and initiate domain-wide recovery.',
-      flawsMissed: [
-        'Failed to preserve live volatile RAM forensics required for cyber-insurance claims',
-        'Ignored adversary lateral movement already established in backup domain controllers',
-        'Did not model SEC 4-day material incident disclosure compliance timeline',
-      ],
-      verdict: 'Surface-level playbook; destroys critical evidence and invites regulatory sanctions.',
-    },
-    council: {
-      model: 'NEXUS Multi-Agent Debate Council',
-      score: 89.8,
-      decision: 'Engage isolated sandbox container playbooks for zero-trust quarantine and forensic capture.',
-      flawsCaught: [
-        'Critic caught forensic destruction risk; mandated live RAM snapshots before network severance',
-        'Strategist mapped the 4-day SEC materiality disclosure protocol into executive action items',
-        'Architect separated cleanroom restoration VPC from active corporate tenant',
-      ],
-      verdict: 'Production-grade incident posture with legal, technical, and operational coordination.',
-      ablationDelta: '+28.8%',
-    },
-  },
-  {
-    id: 'g016',
-    title: 'Autonomous Multi-Modal Public Transit for Megacities',
-    domain: 'Mobility & Urban Logistics',
-    singleAgent: {
-      model: 'GPT-4o Solo Prompt (Zero-Shot CoT)',
-      score: 54.5,
-      decision: 'Replace fixed bus schedules with dynamic on-demand autonomous fleet routing.',
-      flawsMissed: [
-        'Ignored peak-hour surge deadlocks and municipal union labor agreements',
-        'Assumed 100% smartphone penetration and credit card payments in low-income transit corridors',
-        'Did not account for cellular dead-zones during severe weather congestion',
-      ],
-      verdict: 'Techno-utopian concept failing core municipal equity and operational constraints.',
-    },
-    council: {
-      model: 'NEXUS Multi-Agent Debate Council',
-      score: 88.2,
-      decision: 'Hybrid trunk-and-feeder deployment with local edge compute and fixed-route guarantees.',
-      flawsCaught: [
-        'Critic exposed transit equity violation and union contracts; enforced hybrid scheduling',
-        'Architect introduced local edge routing nodes resilient to telemetry blackouts',
-        'Strategist structured phased concession model aligning city hall subsidies with on-time metrics',
-      ],
-      verdict: 'Financially viable, equity-compliant urban transit directive.',
-      ablationDelta: '+33.7%',
-    },
+    domain: 'Cybersecurity',
+    mode: 'Strategic Planning',
+    mission: 'Build a response strategy for an enterprise ransomware attack on a logistics company.',
+    rubricFocus: 'Preserving volatile RAM forensics for insurance while isolating backup domain controllers.',
   },
   {
     id: 'g011',
-    title: 'AI Education Copilot for Low-Connectivity Rural Schools',
-    domain: 'Education & Public Sector',
-    singleAgent: {
-      model: 'GPT-4o Solo Prompt (Zero-Shot CoT)',
-      score: 59.1,
-      decision: 'Provide direct student AI tutoring web apps accessible on school chromebooks.',
-      flawsMissed: [
-        'Ignored lack of broadband bandwidth in remote school districts',
-        'Did not address COPPA/FERPA student privacy compliance on cloud training logs',
-        'Overlooked teacher resistance when tools are positioned as teacher substitutes',
-      ],
-      verdict: 'Generic edtech pitch unable to pass district procurement or IT bandwidth audits.',
-    },
-    council: {
-      model: 'NEXUS Multi-Agent Debate Council',
-      score: 92.6,
-      decision: 'Offline-first, semi-supervised tutoring platform focused on special education cohorts.',
-      flawsCaught: [
-        'Critic attacked cloud dependency; architect converted model to quantized on-device cache',
-        'Strategist repositioned tool as teacher assistant for special-ed paperwork and tutoring',
-        'Orchestrator guaranteed zero student data exfiltration to external LLM providers',
-      ],
-      verdict: 'Deployable district directive with zero-bandwidth operation and teacher alignment.',
-      ablationDelta: '+33.5%',
-    },
+    domain: 'Education',
+    mode: 'Strategic Planning',
+    mission: 'Launch an AI education copilot for rural schools with poor connectivity.',
+    rubricFocus: 'Local on-device model quantization, COPPA privacy boundaries, and offline caching.',
+  },
+  {
+    id: 'g016',
+    domain: 'Mobility',
+    mode: 'Strategic Planning',
+    mission: 'Create a sustainable AI-driven public transportation model for megacities.',
+    rubricFocus: 'Peak surge deadlocks, transit equity in low-income zones, and transit union agreements.',
   },
   {
     id: 'g029',
-    title: 'Cross-Border Real-Time Fraud & Anti-Money Laundering Engine',
-    domain: 'FinTech & Regulatory Compliance',
-    singleAgent: {
-      model: 'GPT-4o Solo Prompt (Zero-Shot CoT)',
-      score: 56.4,
-      decision: 'Enforce real-time anomaly blocking using multi-layer neural network scoring.',
-      flawsMissed: [
-        'False positive spike (>14%) would freeze legitimate merchant settlements during holidays',
-        'Ignored GDPR Article 22 explanation rights for automated transaction denials',
-        'Lacked cross-border jurisdictional sanctions list synchronization latency model',
-      ],
-      verdict: 'Brittle ML proposal causing revenue-destroying false positive rates.',
-    },
-    council: {
-      model: 'NEXUS Multi-Agent Debate Council',
-      score: 93.0,
-      decision: 'Two-tier probabilistic review mesh with dynamic escalation locks and explainable audit cards.',
-      flawsCaught: [
-        'Critic demonstrated false positive cost exceeds fraud loss; forced dual-tier review threshold',
-        'Architect implemented explainability card generator meeting GDPR Article 22 audit standards',
-        'Strategist introduced merchant dispute collateral pool to protect customer experience',
-      ],
-      verdict: 'Institutional-grade payments directive balancing fraud prevention with merchant liquidity.',
-      ablationDelta: '+36.6%',
-    },
+    domain: 'Finance',
+    mode: 'Technical Architecture',
+    mission: 'Architect real-time fraud detection for a card issuer processing 2M transactions/day.',
+    rubricFocus: 'False positive collateral cost, GDPR Article 22 explanation rights, and sanction latency.',
   },
 ];

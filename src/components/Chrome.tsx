@@ -83,10 +83,10 @@ export function Topbar({ onOpenAblation }: { onOpenAblation?: () => void }) {
             type="button"
             className="ablation-pill"
             onClick={onOpenAblation}
-            title="Inspect 50 Golden Missions Ablation Dataset (+38.2% vs single-agent baseline)"
+            title="Inspect 50 Golden Missions Ablation Evidence (evals/results/ablation-latest.md)"
           >
             <Activity size={13} aria-hidden="true" />
-            <span>Ablation: Council +38.2% vs Solo</span>
+            <span>Ablation: Tested in CI (Run 2)</span>
           </button>
         )}
         <StatusPill />

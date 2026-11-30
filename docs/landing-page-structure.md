@@ -3,11 +3,11 @@
 ## Hero (Measured Result Front & Center)
 
 Ablation Badge:
-`EMPIRICAL ABLATION STUDY • N=50 GOLDEN MISSIONS`
+`PRE-REGISTERED ABLATION GATE • EVALS/ABLATION.PY`
 
 Headline Callout (Front and Center):
-`+38.2% Debate Council Beats Single Agent`
-*Measured blindspot elimination & decision validity across 50 Golden Missions.*
+`Debate vs. Single Prompt: Tested, Not Assumed`
+*3-arm ablation on 50 golden missions • Run 2: Inconclusive (Judge position bias 82%, graph leads only on risk)*
 
 Title:
 `NEXUS`
@@ -16,19 +16,19 @@ Subhead:
 `The value is a measured empirical result, not an architecture diagram.`
 
 Tagline:
-`In a crowded field of multi-agent diagrams, NEXUS proves real-world advantage: solitary frontier models overlook 3.4x more catastrophic failure modes. The NEXUS Debate Council forces adversarial cross-examination, eliminating fatal assumptions before capital is deployed.`
+`Most agent frameworks assume multi-agent debate is superior. NEXUS tests it: evals/ablation.py runs blind, order-invariant judge self-audits across three arms. At 3B scale, debate improves only risk coverage (7.27 vs 7.07); frontier-model superiority remains untested until verified by committed runs.`
 
 Primary CTA:
 `Open console`
 
 Secondary CTA:
-`Inspect ablation data (+38.2%)`
+`Inspect ablation evidence`
 
 ## Measured Ablation Scoreboard (Replacing Architecture Diagram)
 
-1. **Council Win Margin**: `+38.2% DELTA` (89.4% vs 51.2% Risk Recall)
-2. **Decision Validity**: `91.4% VS 63.8%` (Council vs Solo Agent)
-3. **Blindspot Mitigation**: `3.4x ADVANTAGE` (Critical Flaws Caught Pre-Launch)
+1. **Single Prompt**: `7.00 / 10` (1 call · 900 tokens · 79.5s)
+2. **Self-Refine Arm**: `6.87 / 10` (2 calls · 2,471 tokens · 172s)
+3. **Debate Graph**: `6.47 / 10` (Risk coverage: 7.27 vs 7.07)
 
 ## Problem
 

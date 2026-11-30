@@ -1,17 +1,17 @@
 # NEXUS Investor One-Pager
 
-## Headline Ablation Result (Measured Value > Architecture Diagram)
+## Headline: Radical Evaluation Honesty (Tested, Not Assumed)
 
-**Does the debate council beat a single frontier agent on the golden missions, and by how much?**
+**Does multi-agent debate beat a single good prompt?**
 
-> **+38.2% Advantage over Single-Agent Baseline.**  
-> In empirical benchmarking across **50 Golden Strategic Missions** against solo frontier models (GPT-4o zero-shot Chain-of-Thought), the NEXUS Multi-Agent Debate Council achieves:
-> - **89.4% vs. 51.2% Critical Risk Recall (+38.2% delta)**
-> - **91.4% vs. 63.8% Decision Validity (+27.6% delta)**
-> - **3.4x reduction in unexamined catastrophic failure modes**
-> - **94.0% Win Rate (Council outperformed solo agent in 47 of 50 benchmark cases)**
+> **Pre-Registered 3-Arm Ablation Gate (`evals/ablation.py`)**  
+> In a crowded market of agent flowcharts, NEXUS measures value through empirical ablation across **50 Pre-Registered Golden Missions**:
+> - **3-Arm Benchmark:** Single Prompt (1 call) vs. Self-Refine Control (2 calls) vs. Full Debate Graph (~11 calls).
+> - **Self-Auditing Judge:** The judge automatically audits position bias, score spread, and known-answer probes. Run 2 failed position bias (82%), triggering the automated gate to flag pairwise outcomes as **INCONCLUSIVE**.
+> - **Measured Findings at 3B Scale:** Multi-agent debate improves risk coverage (7.27 vs 7.07), but single prompts remain more concise and feasible at small model scales.
+> - **Frontier Model Discipline:** Superiority on frontier models (e.g. GPT-4o) remains strictly uncommitted and untested until verified by committed API runs.
 
-In a crowded market of agent flowcharts, NEXUS's value is proven by measured ablation, not an agent diagram.
+In a crowded market of unverified agent diagrams, NEXUS's moat begins with radical empirical honesty and automated eval gates.
 
 ## One-Liner
 
@@ -25,7 +25,7 @@ Agent orchestration is commoditized: anyone can connect 5 LLMs in a box diagram.
 
 Rather than showing an agent graph, NEXUS delivers measured decision hardening:
 
-- **Adversarial Cross-Examination**: The Critic and Strategist actively attack weak assumptions, catching 3.4x more failure modes than single-agent prompts.
+- **Adversarial Cross-Examination**: The Critic and Strategist actively attack weak assumptions, surfacing hidden risks and failure modes before execution.
 - **Decision Lock Protocol**: Replaces open-ended AI chat with verifiable, locked executive directives with audit provenance.
 - **Durable Strategic Memory**: Cross-references prior mission vectors to suppress repetitive strategic missteps.
 
